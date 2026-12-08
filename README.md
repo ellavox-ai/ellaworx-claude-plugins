@@ -38,6 +38,7 @@ plugins/ellaworx/
   skills/decision-gateway-setup/  the skill and its reference pages
   evals/                          scenarios for `claude plugin eval`
 scripts/refresh-tools.mjs         refreshes the evals' copy of the connector's tools
+scripts/staging.sh                runs Claude Code with the plugin pointed at staging
 test/                             consistency checks, run in CI
 ```
 
@@ -80,6 +81,31 @@ ELLAWORX_API_KEY=<key> npm run refresh-tools
 ```
 
 Set `ELLAWORX_MCP_URL` to refresh from another deployment.
+
+### Testing against staging
+
+`scripts/staging.sh` starts Claude Code with this checkout's plugin pointed at
+staging (`https://dev.platform.ellaworx.ai/api/mcp`). It runs a temporary copy
+of the plugin and leaves the shipped one unchanged. Arguments go to `claude`.
+
+```bash
+scripts/staging.sh
+```
+
+```bash
+scripts/staging.sh mcp list
+```
+
+Set `ELLAWORX_MCP_URL` to use another deployment, such as a local server:
+
+```bash
+ELLAWORX_MCP_URL=http://localhost:3000/api/mcp scripts/staging.sh
+```
+
+The copy takes the place of an installed `ellaworx` plugin for that session.
+Sign in from `/mcp` with a staging account. The deployment needs
+`MCP_OAUTH_ENABLED=true`; without it, add the connector by hand with a scoped
+staging key instead.
 
 ### Evals
 
