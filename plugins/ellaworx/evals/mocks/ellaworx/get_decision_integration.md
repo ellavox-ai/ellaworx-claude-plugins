@@ -57,6 +57,20 @@ type: fixed
       "retry": false
     },
     {
+      "status": 429,
+      "codes": [
+        "rate_limited"
+      ],
+      "retry": true
+    },
+    {
+      "status": 429,
+      "codes": [
+        "usage_exceeded"
+      ],
+      "retry": false
+    },
+    {
       "status": 500,
       "codes": [
         "internal_error"

@@ -1389,7 +1389,7 @@
 		{
 			"name": "get_decision_integration",
 			"title": "Get decision integration",
-			"description": "Everything needed to call a published decision from the user's app: endpoint, schema ref with a major range, input and decision types, errors, snippets and environment variables. Write a small typed client that reads the key from the environment. The user creates the key themselves: never ask for it or write a real one.",
+			"description": "Everything needed to call a published decision from the user's app: endpoint, schema ref with a major range, input and decision types, errors, snippets and environment variables. Write a small typed client that reads the key from the environment. A minor version can add options to a choice, and the major range picks it up: type an option as the listed ids or any other string, and handle an id the app does not know. The user creates the key themselves: never ask for it or write a real one.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
