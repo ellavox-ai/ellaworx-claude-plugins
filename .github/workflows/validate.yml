@@ -1,0 +1,27 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate the plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check the plugin against the connector's tools
+        run: npm test
+      # Pinned: --strict changes between releases.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.339
+      - run: claude plugin validate --strict plugins/ellaworx
+      - run: claude plugin validate --strict .

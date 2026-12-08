@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ellaworx": {
+      "type": "http",
+      "url": "https://platform.ellaworx.ai/api/mcp"
+    }
+  }
+}
