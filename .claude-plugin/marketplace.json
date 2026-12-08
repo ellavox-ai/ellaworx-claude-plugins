@@ -1,0 +1,15 @@
+{
+  "name": "ellaworx",
+  "description": "Claude plugins for Ellaworx",
+  "owner": {
+    "name": "Ellavox",
+    "email": "support@ellavox.ai"
+  },
+  "plugins": [
+    {
+      "name": "ellaworx",
+      "source": "./plugins/ellaworx",
+      "description": "Set up Ellaworx decisions and call them from your app"
+    }
+  ]
+}

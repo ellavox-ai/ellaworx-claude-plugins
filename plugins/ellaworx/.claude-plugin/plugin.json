@@ -1,0 +1,14 @@
+{
+  "name": "ellaworx",
+  "displayName": "Ellaworx",
+  "version": "0.1.0",
+  "description": "Connect to Ellaworx, set up the Decision Gateway and call a decision from your app",
+  "author": {
+    "name": "Ellavox",
+    "email": "support@ellavox.ai"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/ellavox-ai/ellaworx-claude-plugins",
+  "homepage": "https://github.com/ellavox-ai/ellaworx-claude-plugins/tree/main/plugins/ellaworx",
+  "privacyPolicyUrl": "https://www.ellaworks.ai/en/legal/privacy-policy"
+}
