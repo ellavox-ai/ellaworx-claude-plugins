@@ -5,7 +5,7 @@ Claude plugins for [Ellaworx](https://platform.ellaworx.ai), published as the
 
 | Plugin | What it does |
 | --- | --- |
-| [`ellaworx`](plugins/ellaworx) | Connects Claude to Ellaworx and adds the `decision-gateway-setup` skill: add a decision provider, choose environments and a fallback, write and publish a decision schema, test it, call it from your app and watch how it performs. |
+| [`ellaworx`](plugins/ellaworx) | Connects Claude to Ellaworx and adds two skills. `decision-gateway-setup`: add a decision provider, choose environments and a fallback, write and publish a decision schema, test it, call it from your app and watch how it performs. `agent-lifecycle`: import agents from Vapi, Retell, ElevenLabs or Telnyx, change their config, check them for drift, deploy them to an environment and read deployment records. |
 
 ## Install
 
@@ -35,7 +35,8 @@ plugin's [README](plugins/ellaworx/README.md) lists what it sends where.
 plugins/ellaworx/
   .claude-plugin/plugin.json      plugin manifest
   .mcp.json                       the Ellaworx connector (remote MCP server)
-  skills/decision-gateway-setup/  the skill and its reference pages
+  skills/decision-gateway-setup/  the decision skill and its reference pages
+  skills/agent-lifecycle/         the agent skill and its reference pages
   evals/                          scenarios for `claude plugin eval`
 scripts/refresh-tools.mjs         refreshes the evals' copy of the connector's tools
 scripts/staging.sh                runs Claude Code with the plugin pointed at staging
@@ -66,7 +67,7 @@ claude plugin validate --strict .
 `plugins/ellaworx/evals/mocks/ellaworx/_tools.json`, the connector's
 `tools/list`:
 
-- the skill names only tools that exist;
+- each skill names only tools that exist, and the tools it must;
 - every eval mock answers in the shape of its tool's output schema;
 - every tool has a default mock;
 - every eval case has a prompt and graders.
