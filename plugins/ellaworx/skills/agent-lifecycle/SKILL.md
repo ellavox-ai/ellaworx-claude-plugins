@@ -48,7 +48,8 @@ Details: [import.md](references/import.md).
 environment. The connector cannot tell you beforehand whether an environment
 has a key for a voice provider, so try first: if `list_remote_agents` says the
 key is missing or rejected, `add_environment_credentials` gives the user a link
-to enter it, then try again. Let the user pick, confirm, then `import_agents`
+to enter it, then try again. When the environment was just created, or the
+user says it has no key, go straight to the link. Let the user pick, confirm, then `import_agents`
 and follow `get_import_job` until it is done.
 
 ## Change an agent's config
@@ -67,7 +68,8 @@ Details: [drift.md](references/drift.md).
 A check can lead to a live change: on a difference it sends the "agent
 drifted" notification, and an action channel may redeploy the agent on its own.
 So say first what a check does and wait for a yes, even when the user asked for
-the check. Then `check_agent_drift` and read the result with
+the check, unless they have already acknowledged these effects and asked to go
+ahead. Then `check_agent_drift` and read the result with
 `get_deployment_job`. Explain each difference in plain words and offer a deploy
 to put the live agent back.
 

@@ -12,7 +12,8 @@ Before running one, tell the user that it:
   redeploying.
 
 Then ask whether to go ahead, and wait for a yes. A request to check is not
-that yes: the user had not heard the side effects when they asked. The yes
+that yes: the user had not heard the side effects when they asked. If they
+already acknowledged these effects and asked to go ahead, that is the yes. The yes
 covers the environment and agents you named; a check anywhere else needs its
 own.
 
