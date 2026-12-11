@@ -9,7 +9,7 @@
     {
       "name": "ellaworx",
       "source": "./plugins/ellaworx",
-      "description": "Set up Ellaworx decisions and call them from your app"
+      "description": "Set up Ellaworx decisions and call them from your app, and manage and deploy Ellaworx agents"
     }
   ]
 }

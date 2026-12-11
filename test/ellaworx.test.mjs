@@ -1,7 +1,7 @@
 /**
  * Keeps the ellaworx plugin consistent with the connector it describes.
  *
- * `evals/mocks/ellaworx/_tools.json` is the connector's `tools/list`. The skill
+ * `evals/mocks/ellaworx/_tools.json` is the connector's `tools/list`. Each skill
  * may name only tools listed there, and every eval mock must answer in the
  * shape of its tool's `outputSchema`.
  */
@@ -14,7 +14,7 @@ import Ajv from "ajv";
 
 const ROOT = join(import.meta.dirname, "..");
 const PLUGIN = join(ROOT, "plugins/ellaworx");
-const SKILL = join(PLUGIN, "skills/decision-gateway-setup");
+const SKILLS = join(PLUGIN, "skills");
 const EVALS = join(PLUGIN, "evals");
 const MOCKS = join(EVALS, "mocks/ellaworx");
 
@@ -25,26 +25,49 @@ const withoutFrontmatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "");
 const { tools } = json(join(MOCKS, "_tools.json"));
 const toolNames = tools.map((tool) => tool.name).sort();
 
-const skillText = [
-	join(SKILL, "SKILL.md"),
-	...readdirSync(join(SKILL, "references")).map((file) =>
-		join(SKILL, "references", file),
-	),
-]
-	.map(read)
-	.join("\n");
+/** Tools each skill must name: its entry and exit points. */
+const REQUIRED_TOOLS = {
+	"decision-gateway-setup": ["get_setup_status", "get_decision_integration"],
+	"agent-lifecycle": ["deploy_agents", "get_deployment_job"],
+};
 
-/** Backticked words that read like a connector tool. */
-const named = new Set(
-	[
-		...skillText.matchAll(
-			/`((?:get|list|add|set|create|test|validate|check|save|publish|update|run)_[a-z_]+)`/g,
-		),
-	].map((match) => match[1]),
+const skills = readdirSync(SKILLS).filter((name) =>
+	statSync(join(SKILLS, name)).isDirectory(),
 );
 
+/** SKILL.md and every reference page of one skill, as one text. */
+function skillText(name) {
+	const dir = join(SKILLS, name);
+	const references = join(dir, "references");
+	return [
+		join(dir, "SKILL.md"),
+		...(existsSync(references)
+			? readdirSync(references).map((file) => join(references, file))
+			: []),
+	]
+		.map(read)
+		.join("\n");
+}
+
+/**
+ * Backticked snake_case words that read like a connector tool: a known verb
+ * prefix, or any name the connector lists.
+ */
+const TOOL_VERBS =
+	/^(?:get|list|add|set|create|test|validate|check|save|publish|update|run|import|deploy|delete|remove|verify)_[a-z_]+$/;
+function namedTools(text) {
+	return new Set(
+		[...text.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)]
+			.map((match) => match[1])
+			.filter((name) => TOOL_VERBS.test(name) || toolNames.includes(name)),
+	);
+}
+
 const cases = readdirSync(EVALS).filter(
-	(name) => name !== "mocks" && statSync(join(EVALS, name)).isDirectory(),
+	(name) =>
+		// `results/` is what `claude plugin eval` writes locally.
+		!["mocks", "results"].includes(name) &&
+		statSync(join(EVALS, name)).isDirectory(),
 );
 const mocks = [MOCKS, ...cases.map((name) => join(EVALS, name, "mocks/ellaworx"))]
 	.filter(existsSync)
@@ -55,28 +78,42 @@ const mocks = [MOCKS, ...cases.map((name) => join(EVALS, name, "mocks/ellaworx")
 	);
 
 describe("the ellaworx plugin", () => {
-	it("names only tools the connector has", () => {
-		assert.deepEqual(
-			[...named].filter((name) => !toolNames.includes(name)),
-			[],
-		);
-		assert.ok(named.has("get_setup_status"));
-		assert.ok(named.has("get_decision_integration"));
-		assert.ok(!skillText.includes("mcp__"));
+	it("has the skills it is expected to have", () => {
+		assert.deepEqual([...skills].sort(), Object.keys(REQUIRED_TOOLS).sort());
 	});
 
-	it("keeps to spec-only frontmatter, named like its folder", () => {
-		const frontmatter = read(join(SKILL, "SKILL.md")).split("---")[1] ?? "";
-		const keys = [...frontmatter.matchAll(/^([a-zA-Z_-]+):/gm)].map(
-			(match) => match[1],
-		);
+	for (const name of skills) {
+		describe(`skill ${name}`, () => {
+			const text = skillText(name);
+			const named = namedTools(text);
 
-		assert.deepEqual(keys, ["name", "description"]);
-		assert.ok(frontmatter.includes("name: decision-gateway-setup\n"));
-		assert.ok(
-			(frontmatter.split("description: ")[1]?.trim().length ?? 0) < 1025,
-		);
-	});
+			it("names only tools the connector has", () => {
+				assert.deepEqual(
+					[...named].filter((tool) => !toolNames.includes(tool)),
+					[],
+				);
+				for (const tool of REQUIRED_TOOLS[name] ?? []) {
+					assert.ok(named.has(tool), `${name} names ${tool}`);
+				}
+				assert.ok(!text.includes("mcp__"));
+			});
+
+			it("keeps to spec-only frontmatter, named like its folder", () => {
+				const frontmatter =
+					read(join(SKILLS, name, "SKILL.md")).split("---")[1] ?? "";
+				const keys = [...frontmatter.matchAll(/^([a-zA-Z_-]+):/gm)].map(
+					(match) => match[1],
+				);
+
+				assert.deepEqual(keys, ["name", "description"]);
+				assert.ok(frontmatter.includes(`name: ${name}\n`));
+				assert.ok(
+					(frontmatter.split("description: ")[1]?.trim().length ?? 0) <
+						1025,
+				);
+			});
+		});
+	}
 
 	it("is listed in the marketplace and ships no key", () => {
 		const marketplace = json(join(ROOT, ".claude-plugin/marketplace.json"));
