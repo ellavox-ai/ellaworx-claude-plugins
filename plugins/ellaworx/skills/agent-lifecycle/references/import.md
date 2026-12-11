@@ -6,8 +6,10 @@ are deployed from Ellaworx but cannot be imported.
 1. `list_environments`, and ask which environment the agents belong to. If
    none fits (for example, the agents live in another provider account), offer
    `create_environment`.
-2. The provider key must be set on that environment. If it is not, or the next
-   step says it is missing or rejected, call `add_environment_credentials` with
+2. The provider key must be set on that environment. The connector does not
+   show whether it is, so go on to step 3 and find out. An environment you just
+   created has none: go straight to the link. If that step says the
+   key is missing or rejected, call `add_environment_credentials` with
    the environment and provider and give the user the link. They type the key
    there; never ask for it or accept it in chat. When they say they are done,
    call `get_environment_credentials_setup` once. On `expired`, or when

@@ -9,6 +9,10 @@ changes nothing live. The change reaches the provider only when it is deployed.
 2. Work out the smallest change that does what the user asked. Prompts are
    referenced by registry and version: point the agent at a different version
    rather than pasting prompt text.
+   To change the model, set it inside `providerConfig`, where `get_agent`
+   shows the provider keeps it (for Vapi, `providerConfig.model.model`). The
+   top-level `model` alone does not change what the provider runs. Send only
+   the keys that change: `providerConfig` is merged into what is stored.
 3. `update_agent` without `confirm`. It returns each field before and after,
    and writes nothing.
 4. Show that list. After a yes, `update_agent` with the same changes,

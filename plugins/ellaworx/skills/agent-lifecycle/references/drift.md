@@ -11,7 +11,10 @@ Before running one, tell the user that it:
   an action channel set up for it may act on its own, for example by
   redeploying.
 
-Then:
+Then ask whether to go ahead, and wait for a yes. A request to check is not
+that yes: the user had not heard the side effects when they asked. The yes
+covers the environment and agents you named; a check anywhere else needs its
+own.
 
 1. `list_environments` if the environment is not clear. `list_agents` for that
    environment lists the stable keys.
