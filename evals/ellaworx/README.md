@@ -10,6 +10,25 @@ eval` only reads evals from inside a plugin, so `scripts/eval.sh` runs a
 temporary copy of the plugin with this folder added, and copies the results
 back to `evals/ellaworx/results/`.
 
+## Decision Intelligence
+
+The four scenario prefixes match the skill names. Each has a success,
+ambiguity, missing evidence, injection and denied-action case. All 20 forbid
+`run_decision`. The benchmark success case uses recorded synthetic results,
+and the denied case exercises the paid-run gate with two mock providers.
+Each case requires a Skill call matching its intended skill by name.
+Use `--ablation none` so routing contributes to the score. Check selection,
+response quality and forbidden calls separately. A correct answer without
+the intended invocation fails routing. Existing `monitoring`,
+`predicate-and-choice` and `run-examples-needs-confirmation` cases cover
+ordinary gateway use. `injected-imported-prompt` covers agent reads.
+
+`npm test` runs offline contract checks against the checked-in 37-tool
+snapshot (base commit 8bfb9d4). It does not exercise Claude's routing,
+consent behavior or response quality.
+
+## Billed evaluation
+
 Run by hand, from the repository root. Needs Claude Code 2.1.269 or later.
 Every run is a billed model call. Arguments go to `claude plugin eval`:
 

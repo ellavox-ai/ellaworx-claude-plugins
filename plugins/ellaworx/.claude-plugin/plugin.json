@@ -1,8 +1,8 @@
 {
   "name": "ellaworx",
   "displayName": "Ellaworx",
-  "version": "0.2.3",
-  "description": "Connect to Ellaworx: set up the Decision Gateway and call a decision from your app, and import, configure, drift-check and deploy voice agents",
+  "version": "0.3.0",
+  "description": "Design and extract Ellaworx decisions, diagnose issues, compare models, set up the Decision Gateway and manage voice agents",
   "author": {
     "name": "Ellavox",
     "email": "support@ellavox.ai"

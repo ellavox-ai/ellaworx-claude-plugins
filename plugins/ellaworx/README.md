@@ -2,6 +2,10 @@
 
 Work with Ellaworx from a conversation.
 
+- `decision-architect` — Helps you design a new AI decision from your business requirements.
+- `decision-doctor` — Investigates why an existing AI decision is performing poorly and recommends improvements.
+- `model-benchmark` — Compares AI models for the same decision to find the best balance of accuracy, speed and cost.
+- `prompt-to-decision` — Extracts decision-making logic from an existing agent prompt and turns it into structured Decisions API schemas.
 - `decision-gateway-setup`: set up the Decision Gateway. Add a provider through
   a secure form, choose environments and a fallback, write and publish a
   decision schema, test it, add the call to your app, and watch how it
@@ -10,7 +14,7 @@ Work with Ellaworx from a conversation.
   Retell, ElevenLabs or Telnyx, change their config, check them for drift,
   deploy them to an environment and read the deployment records.
 
-The plugin holds one connector (`ellaworx`) and these two skills. Nothing in it
+The plugin holds one connector (`ellaworx`) and these six skills. Nothing in it
 runs on your computer.
 
 ## Endpoints and data
@@ -40,7 +44,21 @@ from your computer.
 Keys are never typed into the chat: a provider key goes into a secure Ellaworx
 form, and you create your app's key in the web app.
 
+## Decision Intelligence
+
+Provide a sanitized prompt directly for extraction. Design and extraction
+can stay in chat. Requested validation sends the reviewed schema to Ellaworx.
+Investigations can read execution details including logged inputs. Benchmark
+plans and analysis of supplied results require no provider runs. Before a paid
+comparison, review the data, recipients, run count and cost, then explicitly
+approve that plan. No provider is switched automatically.
+
 ## Example prompts
+
+- "Help me decide which inbound leads deserve a demo. Ask about edge cases."
+- "Why did main/cancel start timing out in production yesterday?"
+- "Compare these two models on my labeled cases. Show me the plan first."
+- "Extract the routing decisions from this pasted receptionist prompt."
 
 - "Set up a decision that tells whether a caller is asking to cancel."
 - "Route incoming messages to sales, support or billing."

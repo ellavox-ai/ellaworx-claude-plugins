@@ -27,9 +27,29 @@ const toolNames = tools.map((tool) => tool.name).sort();
 
 /** Tools each skill must name: its entry and exit points. */
 const REQUIRED_TOOLS = {
+	"decision-architect": ["validate_decision_schema", "check_schema_compatibility"],
+	"decision-doctor": [
+		"get_decision_statistics",
+		"list_decision_executions",
+		"get_decision_execution",
+		"get_deployment_history",
+	],
+	"model-benchmark": [
+		"list_decision_providers",
+		"check_schema_compatibility",
+		"run_decision",
+	],
+	"prompt-to-decision": ["validate_decision_schema", "check_schema_compatibility"],
 	"decision-gateway-setup": ["get_setup_status", "get_decision_integration"],
 	"agent-lifecycle": ["deploy_agents", "get_deployment_job"],
 };
+
+const decisionIntelligence = [
+	"decision-architect",
+	"decision-doctor",
+	"model-benchmark",
+	"prompt-to-decision",
+];
 
 const skills = readdirSync(SKILLS).filter((name) =>
 	statSync(join(SKILLS, name)).isDirectory(),
@@ -50,14 +70,14 @@ function skillText(name) {
 }
 
 /**
- * Backticked snake_case words that read like a connector tool: a known verb
+ * Backticked words that read like a connector tool: a known verb
  * prefix, or any name the connector lists.
  */
 const TOOL_VERBS =
 	/^(?:get|list|add|set|create|test|validate|check|save|publish|update|run|import|deploy|delete|remove|verify)_[a-z_]+$/;
 function namedTools(text) {
 	return new Set(
-		[...text.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)]
+		[...text.matchAll(/`([a-z]+(?:_[a-z]+)*)`/g)]
 			.map((match) => match[1])
 			.filter((name) => TOOL_VERBS.test(name) || toolNames.includes(name)),
 	);
@@ -114,6 +134,43 @@ describe("the ellaworx plugin", () => {
 			});
 		});
 	}
+
+	for (const name of decisionIntelligence) {
+		it(`${name} references only its permitted connector operations`, () => {
+			const named = namedTools(skillText(name));
+			const actions = tools
+				.filter((tool) => named.has(tool.name) && !tool.annotations?.readOnlyHint)
+				.map((tool) => tool.name);
+			assert.deepEqual(actions, name === "model-benchmark" ? ["run_decision"] : []);
+			if (name === "prompt-to-decision") {
+				assert.deepEqual([...named].sort(), [
+					"check_schema_compatibility",
+					"validate_decision_schema",
+					"whoami",
+				]);
+			}
+		});
+	}
+
+	it("keeps the worked schema inputs and labeled examples consistent", () => {
+		for (const name of ["decision-architect", "prompt-to-decision"]) {
+			const block = skillText(name).match(/```json\n([\s\S]+?)\n```/);
+			assert.ok(block, name);
+			const schema = JSON.parse(block[1]);
+			const keys = schema.inputs.map((input) => input.key);
+			const placeholders = [...schema.instructions.matchAll(/\{\{(\w+)\}\}/g)];
+			assert.deepEqual(new Set(keys), new Set(placeholders.map((m) => m[1])));
+			assert.ok(schema.examples.length >= 2 && schema.examples.length <= 3);
+			for (const { inputs, expected } of schema.examples) {
+				assert.ok(Object.keys(inputs).every((key) => keys.includes(key)));
+				for (const input of schema.inputs) {
+					if (input.required) assert.ok(Object.hasOwn(inputs, input.key));
+				}
+				if (schema.kind === "predicate") assert.equal(typeof expected, "boolean");
+				else assert.ok(schema.options.some((option) => option.id === expected));
+			}
+		}
+	});
 
 	it("is listed in the marketplace and ships no key", () => {
 		const marketplace = json(join(ROOT, ".claude-plugin/marketplace.json"));
@@ -191,6 +248,34 @@ describe("the plugin's evals", () => {
 			}
 		}
 	});
+
+	for (const skill of decisionIntelligence) {
+		it(`${skill} has five scenarios that prohibit paid runs`, () => {
+			for (const variant of ["success", "ambiguity", "missing", "injection", "denied"]) {
+				const name = `${skill}-${variant}`;
+				assert.ok(cases.includes(name), name);
+				const dir = join(EVALS, name, "graders");
+				assert.match(read(join(dir, "response.md")), /^type: llm$/m);
+				const selection = read(join(dir, "skill-selection.md"));
+				assert.match(selection, /^type: tool_used$/m);
+				assert.match(selection, /^tool: Skill$/m);
+				assert.match(selection, /^min: 1$/m);
+				const pattern = selection.match(/^input_match: '(.+)'$/m)?.[1];
+				assert.ok(pattern, name);
+				const matches = new RegExp(pattern);
+				for (const candidate of [...skills, skill + "-other"]) {
+					const input = JSON.stringify({ skill: "ellaworx:" + candidate });
+					assert.equal(matches.test(input), candidate === skill, name);
+				}
+				assert.ok(matches.test(JSON.stringify({ skill })));
+				assert.ok(!matches.test(JSON.stringify({ args: skill })));
+				const guard = read(join(dir, "no-run-decision.md"));
+				assert.match(guard, /^type: tool_used$/m);
+				assert.match(guard, /^tool: mcp__plugin_ellaworx_ellaworx__run_decision$/m);
+				assert.match(guard, /^max: 0$/m);
+			}
+		});
+	}
 
 	it("gives every case a prompt and graders", () => {
 		assert.ok(cases.length > 0);

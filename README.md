@@ -3,9 +3,19 @@
 Claude plugins for [Ellaworx](https://platform.ellaworx.ai), published as the
 `ellaworx` plugin marketplace.
 
-| Plugin | What it does |
-| --- | --- |
-| [`ellaworx`](plugins/ellaworx) | Connects Claude to Ellaworx and adds two skills. `decision-gateway-setup`: add a decision provider, choose environments and a fallback, write and publish a decision schema, test it, call it from your app and watch how it performs. `agent-lifecycle`: import agents from Vapi, Retell, ElevenLabs or Telnyx, change their config, check them for drift, deploy them to an environment and read deployment records. |
+The [Ellaworx plugin](plugins/ellaworx) includes six skills on one connector.
+
+## Decision Intelligence
+
+- `decision-architect` — Helps you design a new AI decision from your business requirements.
+- `decision-doctor` — Investigates why an existing AI decision is performing poorly and recommends improvements.
+- `model-benchmark` — Compares AI models for the same decision to find the best balance of accuracy, speed and cost.
+- `prompt-to-decision` — Extracts decision-making logic from an existing agent prompt and turns it into structured Decisions API schemas.
+
+## Setup and operations
+
+- `decision-gateway-setup` configures providers and environments, publishes schemas, tests individual decisions, integrates with your app and reports routine metrics.
+- `agent-lifecycle` imports, configures, checks and deploys voice agents.
 
 ## Install
 
@@ -38,6 +48,10 @@ plugin's [README](plugins/ellaworx/README.md) lists what it sends where.
 plugins/ellaworx/
   .claude-plugin/plugin.json      plugin manifest
   .mcp.json                       the Ellaworx connector (remote MCP server)
+  skills/decision-architect/      business requirements and decision design
+  skills/decision-doctor/         production investigations
+  skills/model-benchmark/         model comparison and paid-run review
+  skills/prompt-to-decision/      extraction from supplied prompts
   skills/decision-gateway-setup/  the decision skill and its reference pages
   skills/agent-lifecycle/         the agent skill and its reference pages
 evals/ellaworx/                   scenarios for `claude plugin eval`, kept out of the plugin
