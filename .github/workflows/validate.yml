@@ -25,3 +25,39 @@ jobs:
       - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - run: claude plugin validate --strict plugins/ellaworx
       - run: claude plugin validate --strict .
+      # Grok Build installs the same plugin folder.
+      - run: npm install -g @xai-official/grok@1.0.122
+      - run: grok plugin validate plugins/ellaworx
+
+  # Copies main, commit for commit, to the neutrally named repository that the
+  # xAI marketplace reads. The mirror holds this file too, hence the
+  # repository check.
+  mirror:
+    name: Update the mirror
+    needs: validate
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'ellavox-ai/ellaworx-claude-plugins'
+    runs-on: ubuntu-latest
+    concurrency: mirror
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push main to ellavox-ai/ellaworx-plugins
+        env:
+          MIRROR_DEPLOY_KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
+          # GitHub's published host key: https://api.github.com/meta
+          HOST_KEY: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+        run: |
+          if [ -z "$MIRROR_DEPLOY_KEY" ]; then
+            echo "::error::The MIRROR_DEPLOY_KEY secret is not set. See The mirror in README.md."
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$MIRROR_DEPLOY_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$HOST_KEY" > "$RUNNER_TEMP/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts"
+          git push git@github.com:ellavox-ai/ellaworx-plugins.git "$GITHUB_SHA:refs/heads/main"
