@@ -1,8 +1,14 @@
-# Ellaworx Claude plugins
+# Ellaworx plugins
 
 Claude and Grok Build plugins for [Ellaworx](https://platform.ellaworx.ai),
 published as the `ellaworx` plugin marketplace. Both clients install the same
 plugin folder.
+
+Development happens in
+[`ellavox-ai/ellaworx-claude-plugins`](https://github.com/ellavox-ai/ellaworx-claude-plugins).
+[`ellavox-ai/ellaworx-plugins`](https://github.com/ellavox-ai/ellaworx-plugins) is
+an automatic, read-only mirror of its `main` branch: open issues and pull
+requests in the first one.
 
 | Plugin | What it does |
 | --- | --- |
@@ -23,20 +29,21 @@ claude plugin install ellaworx@ellaworx
 Grok Build:
 
 ```bash
-grok plugin install ellavox-ai/ellaworx-claude-plugins#plugins/ellaworx
+grok plugin install ellavox-ai/ellaworx-plugins#plugins/ellaworx
 ```
 
-claude.ai and Cowork: an organization Owner adds
-`ellavox-ai/ellaworx-claude-plugins` under Organization settings, Plugins &
-skills, Add, Sync from GitHub.
+claude.ai and Cowork: open Settings, Plugins, find **Ellaworx** and add it. If it
+isn't listed for you, add a custom connector with the address
+`https://platform.ellaworx.ai/api/mcp`.
 
 Skill only (claude.ai upload or another skill-aware agent): zip a folder under
 `plugins/ellaworx/skills/` and upload it, then add the connector yourself.
 
 You need an Ellaworx account. Sign in when your client asks (in Claude Code,
 from `/mcp`; in Grok Build, from `/mcps`), then pick one organization and allow
-access. The connector acts with your own role, and the assistant confirms every change in the conversation. The
-plugin's [README](plugins/ellaworx/README.md) lists what it sends where.
+access. The connector acts with your own role, and the assistant confirms every
+change in the conversation. The plugin's [README](plugins/ellaworx/README.md)
+lists what it sends where.
 
 ## Repository layout
 
@@ -138,6 +145,19 @@ when a plugin has no `.grok-plugin/plugin.json`. The
 [xAI marketplace](https://github.com/xai-org/plugin-marketplace) lists a plugin
 by repository, folder and commit. Once ours is listed, its daily job proposes the
 new commit when `version` changes, and xAI reviews it before Grok users get it.
+
+### The mirror
+
+After the checks pass on `main`, the `mirror` job in
+`.github/workflows/validate.yml` pushes the same commit to
+`ellavox-ai/ellaworx-plugins`, so commit hashes match in both repositories. The
+xAI marketplace reads the mirror; Claude's plugin directory reads this
+repository, and its listing cannot move to another one.
+
+The job signs in with a deploy key that can write to the mirror only: the public
+half is a deploy key on the mirror, the private half is this repository's
+`MIRROR_DEPLOY_KEY` Actions secret. It never force-pushes, so it fails if
+someone commits to the mirror directly.
 
 ## Support
 
