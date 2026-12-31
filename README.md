@@ -1,14 +1,15 @@
 # Ellaworx plugins
 
+> [!IMPORTANT]
+> **`ellavox-ai/ellaworx-plugins` is a read-only mirror. Pull requests and issues
+> are not accepted there.** Open them in
+> [`ellavox-ai/ellaworx-claude-plugins`](https://github.com/ellavox-ai/ellaworx-claude-plugins),
+> where development happens. The mirror updates itself from that repository's
+> `main` branch.
+
 Claude and Grok Build plugins for [Ellaworx](https://platform.ellaworx.ai),
 published as the `ellaworx` plugin marketplace. Both clients install the same
 plugin folder.
-
-Development happens in
-[`ellavox-ai/ellaworx-claude-plugins`](https://github.com/ellavox-ai/ellaworx-claude-plugins).
-[`ellavox-ai/ellaworx-plugins`](https://github.com/ellavox-ai/ellaworx-plugins) is
-an automatic, read-only mirror of its `main` branch: open issues and pull
-requests in the first one.
 
 | Plugin | What it does |
 | --- | --- |
