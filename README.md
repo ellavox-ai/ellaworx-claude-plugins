@@ -1,11 +1,12 @@
 # Ellaworx Claude plugins
 
-Claude plugins for [Ellaworx](https://platform.ellaworx.ai), published as the
-`ellaworx` plugin marketplace.
+Claude and Grok Build plugins for [Ellaworx](https://platform.ellaworx.ai),
+published as the `ellaworx` plugin marketplace. Both clients install the same
+plugin folder.
 
 | Plugin | What it does |
 | --- | --- |
-| [`ellaworx`](plugins/ellaworx) | Connects Claude to Ellaworx and adds two skills. `decision-gateway-setup`: add a decision provider, choose environments and a fallback, write and publish a decision schema, test it, call it from your app and watch how it performs. `agent-lifecycle`: import agents from Vapi, Retell, ElevenLabs or Telnyx, change their config, check them for drift, deploy them to an environment and read deployment records. |
+| [`ellaworx`](plugins/ellaworx) | Connects Claude or Grok to Ellaworx and adds two skills. `decision-gateway-setup`: add a decision provider, choose environments and a fallback, write and publish a decision schema, test it, call it from your app and watch how it performs. `agent-lifecycle`: import agents from Vapi, Retell, ElevenLabs or Telnyx, change their config, check them for drift, deploy them to an environment and read deployment records. |
 
 ## Install
 
@@ -19,6 +20,12 @@ claude plugin marketplace add ellavox-ai/ellaworx-claude-plugins
 claude plugin install ellaworx@ellaworx
 ```
 
+Grok Build:
+
+```bash
+grok plugin install ellavox-ai/ellaworx-claude-plugins#plugins/ellaworx
+```
+
 claude.ai and Cowork: an organization Owner adds
 `ellavox-ai/ellaworx-claude-plugins` under Organization settings, Plugins &
 skills, Add, Sync from GitHub.
@@ -27,8 +34,8 @@ Skill only (claude.ai upload or another skill-aware agent): zip a folder under
 `plugins/ellaworx/skills/` and upload it, then add the connector yourself.
 
 You need an Ellaworx account. Sign in when your client asks (in Claude Code,
-from `/mcp`), then pick one organization and allow access. The connector acts
-with your own role, and Claude confirms every change in the conversation. The
+from `/mcp`; in Grok Build, from `/mcps`), then pick one organization and allow
+access. The connector acts with your own role, and the assistant confirms every change in the conversation. The
 plugin's [README](plugins/ellaworx/README.md) lists what it sends where.
 
 ## Repository layout
@@ -65,6 +72,10 @@ claude plugin validate --strict plugins/ellaworx
 
 ```bash
 claude plugin validate --strict .
+```
+
+```bash
+npx @xai-official/grok@1.0.122 plugin validate plugins/ellaworx
 ```
 
 `npm test` checks the plugin against
@@ -121,6 +132,12 @@ The skill's evals are run by hand and every run is a billed model call. See
 
 Bump `version` in the plugin's `.claude-plugin/plugin.json` with each change
 users should receive: Claude Code uses it to tell that an update is available.
+
+Grok Build has no manifest of its own here: it reads `.claude-plugin/plugin.json`
+when a plugin has no `.grok-plugin/plugin.json`. The
+[xAI marketplace](https://github.com/xai-org/plugin-marketplace) lists a plugin
+by repository, folder and commit. Once ours is listed, its daily job proposes the
+new commit when `version` changes, and xAI reviews it before Grok users get it.
 
 ## Support
 
